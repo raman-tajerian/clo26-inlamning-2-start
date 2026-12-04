@@ -1,3 +1,4 @@
+using Recept.Services;
 using System.ComponentModel.DataAnnotations;
 using Recept.Models;
 
@@ -56,18 +57,22 @@ public class RecipeFormModel : IValidatableObject
         }
     }
 
-    public Recipe ToRecipe() => new()
+    public Recipe ToRecipe()
     {
-        Name = Name.Trim(),
-        Servings = Servings,
-        CategoryId = CategoryId,
-        ChefId = ChefId,
-        Note = string.IsNullOrWhiteSpace(Note) ? null : Note.Trim(),
-        Ingredients = Ingredients
-            .Where(row => !row.IsEmpty)
-            .Select(row => new Ingredient { Name = row.Name!.Trim(), Amount = row.Amount!.Value, Unit = row.Unit!.Trim() })
-            .ToList(),
-    };
+        RecipeBuilder builder = new RecipeBuilder()
+            .WithName(Name)
+            .WithServings(Servings)
+            .WithCategory(CategoryId)
+            .WithChef(ChefId)
+            .WithNote(Note);
+
+        foreach (IngredientRow row in Ingredients.Where(r => !r.IsEmpty))
+        {
+            builder.WithIngredient(row.Name!, row.Amount!.Value, row.Unit!);
+        }
+
+        return builder.Build();
+    }
 }
 
 public class IngredientRow
