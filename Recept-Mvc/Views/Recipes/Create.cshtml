@@ -1,6 +1,10 @@
 @model RecipeFormModel
 @{
     ViewData["Title"] = "Lägg till recept";
+
+    // Alternativen till rullgardinerna kommer från controllern
+    SelectList categories = new((List<Category>)ViewData["Categories"]!, "Id", "Name");
+    SelectList chefs = new((List<Chef>)ViewData["Chefs"]!, "Id", "FirstName");
 }
 
 <h1>Lägg till recept</h1>
@@ -19,7 +23,25 @@
         </div>
     </div>
 
-    @* Du behöver bygga ut detta mer: fält för kategori, kock och anteckning när modellen Recipe har dem. *@
+    <div class="row g-3 mb-3">
+        <div class="col-md-4">
+            <label asp-for="CategoryId" class="form-label"></label>
+            <select asp-for="CategoryId" asp-items="categories" class="form-select">
+                <option value="0">Välj kategori</option>
+            </select>
+        </div>
+        <div class="col-md-4">
+            <label asp-for="ChefId" class="form-label"></label>
+            <select asp-for="ChefId" asp-items="chefs" class="form-select">
+                <option value="0">Välj kock</option>
+            </select>
+        </div>
+    </div>
+
+    <div class="mb-3">
+        <label asp-for="Note" class="form-label"></label>
+        <input asp-for="Note" class="form-control" />
+    </div>
 
     <h2 class="h5">Ingredienser</h2>
     <p class="text-muted">Fyll i så många rader du behöver. Tomma rader hoppas över.</p>
