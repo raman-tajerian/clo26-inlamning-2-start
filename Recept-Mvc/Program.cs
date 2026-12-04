@@ -27,6 +27,11 @@ builder.Services.AddSingleton<IRecipeRepository>(sp =>
         context.GetCollection<Recipe>("recipes"),
         context.GetCollection<Chef>("chefs"));
 });
+// Kommer ihåg vilka 80 %-varningar som visats per kategori och vecka
+builder.Services.AddSingleton<IWarningRepository, MongoWarningRepository>();
+
+// Observer som meddelas när en kategori används i veckoplanen
+builder.Services.AddSingleton<ILimitObserver, LimitWarningObserver>();
 
 // Registrerar tjänster som delas över hela appen
 builder.Services.AddSingleton<ICategoryService, CategoryService>();

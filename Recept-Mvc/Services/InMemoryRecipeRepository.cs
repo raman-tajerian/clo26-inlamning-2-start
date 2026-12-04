@@ -58,7 +58,6 @@ public class InMemoryRecipeRepository : IRecipeRepository
         {
             Name = "Pannkakor",
             Servings = 4,
-            CategoryId = 4, //Test
             Ingredients =
             {
                 new Ingredient { Name = "vetemjöl", Amount = 2.5m, Unit = "dl" },
