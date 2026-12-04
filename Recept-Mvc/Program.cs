@@ -28,6 +28,15 @@ builder.Services.AddSingleton<IRecipeRepository>(sp =>
         context.GetCollection<Chef>("chefs"));
 });
 
+builder.Services.AddSingleton<ICategoryRepository>(sp =>
+{
+    MongoContext context = sp.GetRequiredService<MongoContext>();
+
+    return new MongoCategoryRepository(
+        context.GetCollection<Category>("categories"),
+        context.GetCollection<Recipe>("recipes"));
+});
+
 // Registrerar tjänster som delas över hela appen
 builder.Services.AddSingleton<ICategoryService, CategoryService>();
 builder.Services.AddSingleton<IMealPlanService, MealPlanService>();
