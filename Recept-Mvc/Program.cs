@@ -7,9 +7,6 @@ using Recept.Services;
 
 var builder = WebApplication.CreateBuilder(args);
 
-// Hämtar databasens anslutningssträng från user secrets
-string? connectionString = builder.Configuration["DB_CONNECTION"];
-
 builder.Services.AddSingleton<MongoContext>();
 
 builder.Services.AddSingleton<IMealPlanRepository>(sp =>

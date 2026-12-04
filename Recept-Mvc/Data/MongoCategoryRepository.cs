@@ -24,8 +24,13 @@ public class MongoCategoryRepository : Recept.Services.ICategoryRepository
     public Category? GetById(int id) =>
         _categories.Find(c => c.Id == id).FirstOrDefault();
 
-    public Category? GetDefaultOther() =>
-        _categories.Find(c => c.Name == Category.DefaultOtherName).FirstOrDefault();
+    public Category? GetDefaultOther()
+    {
+        string target = Category.DefaultOtherName.Trim();
+        return _categories.Find(FilterDefinition<Category>.Empty)
+            .ToList()
+            .FirstOrDefault(c => string.Equals(c.Name?.Trim(), target, StringComparison.OrdinalIgnoreCase));
+    }
 
     public void Add(Category category)
     {
