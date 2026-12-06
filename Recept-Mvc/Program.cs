@@ -9,10 +9,6 @@ var builder = WebApplication.CreateBuilder(args);
 
 builder.Services.AddSingleton<MongoContext>();
 
-// Varningarna sparas i MongoDB, och observern skickar ut dem vid 80 % och 100 % av veckogränsen
-builder.Services.AddSingleton<IWarningRepository, MongoWarningRepository>();
-builder.Services.AddSingleton<ILimitObserver, LimitWarningObserver>();
-
 builder.Services.AddSingleton<IMealPlanRepository>(sp =>
 {
     MongoContext context = sp.GetRequiredService<MongoContext>();
