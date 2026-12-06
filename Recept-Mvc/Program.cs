@@ -7,10 +7,11 @@ using Recept.Services;
 
 var builder = WebApplication.CreateBuilder(args);
 
-// Hämtar databasens anslutningssträng från user secrets
-string? connectionString = builder.Configuration["DB_CONNECTION"];
-
 builder.Services.AddSingleton<MongoContext>();
+
+// Varningarna sparas i MongoDB, och observern skickar ut dem vid 80 % och 100 % av veckogränsen
+builder.Services.AddSingleton<IWarningRepository, MongoWarningRepository>();
+builder.Services.AddSingleton<ILimitObserver, LimitWarningObserver>();
 
 builder.Services.AddSingleton<IMealPlanRepository>(sp =>
 {
@@ -32,6 +33,15 @@ builder.Services.AddSingleton<IWarningRepository, MongoWarningRepository>();
 
 // Observer som meddelas när en kategori används i veckoplanen
 builder.Services.AddSingleton<ILimitObserver, LimitWarningObserver>();
+
+builder.Services.AddSingleton<ICategoryRepository>(sp =>
+{
+    MongoContext context = sp.GetRequiredService<MongoContext>();
+
+    return new MongoCategoryRepository(
+        context.GetCollection<Category>("categories"),
+        context.GetCollection<Recipe>("recipes"));
+});
 
 // Registrerar tjänster som delas över hela appen
 builder.Services.AddSingleton<ICategoryService, CategoryService>();

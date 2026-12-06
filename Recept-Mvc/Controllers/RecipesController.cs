@@ -13,11 +13,21 @@ public class RecipesController : AppController
 {
     private readonly IRecipeRepository _repository;
     private readonly IRecipeCalculator _calculator;
+    private readonly ICategoryService _categories;
 
-    public RecipesController(IRecipeRepository repository, IRecipeCalculator calculator)
+    public RecipesController(IRecipeRepository repository, IRecipeCalculator calculator,
+        ICategoryService categories)
     {
         _repository = repository;
         _calculator = calculator;
+        _categories = categories;
+    }
+
+    // Fyller rullgardinerna i formuläret med kategorier och kockar
+    private void LoadChoices()
+    {
+        ViewData["Categories"] = _categories.GetAll();
+        ViewData["Chefs"] = _repository.GetAllChefs();
     }
 
     public IActionResult Index(string? search) => Run(() =>
@@ -29,12 +39,19 @@ public class RecipesController : AppController
         return View(recipes);
     });
 
-    public IActionResult Create() => View(new RecipeFormModel());
+    public IActionResult Create()
+    {
+        LoadChoices();
+        return View(new RecipeFormModel());
+    }
 
     [HttpPost]
     [ValidateAntiForgeryToken]
     public IActionResult Create(RecipeFormModel form) => Run(() =>
     {
+        // Rullgardinerna måste fyllas på nytt när formuläret visas igen efter ett fel
+        LoadChoices();
+
         if (!ModelState.IsValid)
         {
             return View(form);
