@@ -11,6 +11,7 @@ namespace Recept.Data
     {
         private readonly IMongoCollection<Recipe> _recipes;
         private readonly IMongoCollection<Chef> _chefs;
+        private const int MaxChef = 5;
 
         public MongoRecipeRepository(IMongoCollection<Recipe> recipes, IMongoCollection<Chef> chefs)
         {
@@ -73,6 +74,10 @@ namespace Recept.Data
 
         public void AddChef(Chef chef)
         {
+            if (_chefs.CountDocuments(FilterDefinition<Chef>.Empty) >= MaxChef)
+            {
+                throw new ArgumentException($"Max {MaxChef} kockar");
+            }
             Chef? last = _chefs.Find(FilterDefinition<Chef>.Empty)
                 .SortByDescending(c => c.Id)
                 .FirstOrDefault();
